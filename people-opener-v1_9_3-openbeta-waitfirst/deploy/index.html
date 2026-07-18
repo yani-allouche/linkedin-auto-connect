@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reset Password</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: #f5f5f5;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .msg {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .error {
+            color: #dc3545;
+        }
+
+        .success {
+            color: #28a745;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Reset Password</h2>
+        <div id="view-loading">Verifying link...</div>
+
+        <div id="view-form" style="display:none;">
+            <p>Enter your new password below.</p>
+            <input type="password" id="password" placeholder="New Password (min 6 chars)" />
+            <button id="btn-update">Update Password</button>
+        </div>
+
+        <div id="view-success" style="display:none; text-align:center;">
+            <h3 class="success">Password Updated!</h3>
+            <p>Your password has been changed successfully.</p>
+            <p>You can now close this tab and sign in to the extension.</p>
+        </div>
+
+        <div id="msg" class="msg"></div>
+    </div>
+
+    <script>
+        // CONFIG: Replace with your actual values if they change
+        const SUPABASE_URL = "https://mfabyvsxeloooedaozsp.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mYWJ5dnN4ZWxvb29lZGFvenNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTYxNDY4NjMsImV4cCI6MjA3MTcyMjg2M30.q6R5OvVs192xfPu9vtNVyus7ga5u2-rkJ4L9K6gGb-4";
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const msgEl = document.getElementById('msg');
+        const viewLoading = document.getElementById('view-loading');
+        const viewForm = document.getElementById('view-form');
+        const viewSuccess = document.getElementById('view-success');
+        const btnUpdate = document.getElementById('btn-update');
+        const passwordInput = document.getElementById('password');
+
+        // Handle the hash fragment from the email link
+        // URL will look like: https://site.com/reset-password.html#access_token=...&refresh_token=...&type=recovery
+
+        async function init() {
+            // Supabase client automatically parses the hash and sets the session
+            const { data: { session }, error } = await supabase.auth.getSession();
+
+            if (error) {
+                showError("Invalid or expired link. Please request a new one.");
+                return;
+            }
+
+            if (session) {
+                // We have a session (likely from the recovery link)
+                viewLoading.style.display = 'none';
+                viewForm.style.display = 'block';
+            } else {
+                // No session found, check if we just landed here without a hash
+                // But wait, getSession() might be async and checking local storage.
+                // Let's listen for auth state change just in case.
+                const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+                    if (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') {
+                        viewLoading.style.display = 'none';
+                        viewForm.style.display = 'block';
+                    }
+                });
+
+                // If after a short delay we still don't have a session, show error/info
+                setTimeout(() => {
+                    if (viewForm.style.display === 'none' && viewSuccess.style.display === 'none') {
+                        // Check if hash exists at least
+                        if (!window.location.hash || !window.location.hash.includes('access_token')) {
+                            showError("No reset token found. Please click the link in your email.");
+                        }
+                    }
+                }, 2000);
+            }
+        }
+
+        btnUpdate.addEventListener('click', async () => {
+            const password = passwordInput.value.trim();
+            if (password.length < 6) {
+                showError("Password must be at least 6 characters.");
+                return;
+            }
+
+            btnUpdate.disabled = true;
+            btnUpdate.textContent = "Updating...";
+            msgEl.textContent = "";
+
+            const { data, error } = await supabase.auth.updateUser({ password: password });
+
+            if (error) {
+                showError(error.message);
+                btnUpdate.disabled = false;
+                btnUpdate.textContent = "Update Password";
+            } else {
+                viewForm.style.display = 'none';
+                viewSuccess.style.display = 'block';
+                msgEl.textContent = "";
+            }
+        });
+
+        function showError(text) {
+            viewLoading.style.display = 'none';
+            msgEl.textContent = text;
+            msgEl.className = "msg error";
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

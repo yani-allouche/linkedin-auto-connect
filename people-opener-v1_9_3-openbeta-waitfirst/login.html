@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinkedIn Auto Connect - Login</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
+            margin: 14px;
+            width: 330px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .section {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .muted {
+            color: #666;
+            font-size: 12px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"] {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .ok {
+            color: #0a7a0a
+        }
+
+        .bad {
+            color: #a30b0b
+        }
+    </style>
+</head>
+
+<body>
+    <div class="section" style="border-top: none; margin-top: 0; padding-top: 0;">
+        <h3 style="margin:0 0 12px 0;">Account</h3>
+        <div id="auth-off">
+            <!-- Login Fields -->
+            <div id="login-fields">
+                <div style="display:flex; gap:8px; margin-bottom:6px;">
+                    <input id="email" type="email" placeholder="email@example.com">
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:6px;">
+                    <input id="password" type="password" placeholder="Password (min. 6 chars)">
+                </div>
+            </div>
+
+            <!-- Signup Extra Fields -->
+            <div id="signup-fields" style="display:none;">
+                <div style="margin: 10px 0 8px 0; padding-top: 5px; border-top: 1px dashed #eee;">
+                    <strong style="font-size:12px; color:#555;">Who are you?</strong>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:6px;">
+                    <input id="fname" type="text" placeholder="First Name">
+                    <input id="lname" type="text" placeholder="Last Name">
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:6px;">
+                    <input id="linkedin" type="text" placeholder="LinkedIn Profile URL (optional)">
+                </div>
+            </div>
+
+            <div style="margin-bottom:8px; font-size:12px; text-align:right;">
+                <a href="#" id="forgot-link" style="color:#666; text-decoration:none;">Forgot password?</a>
+            </div>
+
+            <!-- Buttons -->
+            <div style="display:flex; gap:8px;">
+                <button id="primary-btn"
+                    style="flex:1; background:#0a66c2; color:white; border:none; font-weight:600;">Sign In</button>
+            </div>
+
+            <div style="margin-top:10px; text-align:center; font-size:13px;">
+                <span id="toggle-text">New here?</span>
+                <a href="#" id="toggle-mode">Create an account</a>
+            </div>
+            <div id="auth-msg" class="muted" style="margin-top:6px;"></div>
+        </div>
+
+        <div id="auth-reset" style="display:none;">
+            <div style="margin-bottom:8px;">
+                <p style="margin:0 0 8px 0; font-size:13px;">Enter your email to receive a password reset link.</p>
+                <input id="reset-email" type="email" placeholder="email@example.com">
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button id="send-reset">Send Reset Link</button>
+                <button id="back-to-auth">Back</button>
+            </div>
+            <div id="reset-msg" class="muted" style="margin-top:6px;"></div>
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+</body>
+
+</html>
